@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌾 Crop Intelligence System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2ecc71;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --info: #3498db;
+            --dark: #2c3e50;
+            --light: #ecf0f1;
+            --gray: #95a5a6;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--dark);
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 10px;
+            margin: 20px auto;
+            width: fit-content;
+        }
+
+        .mode-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            background: var(--light);
+            color: var(--dark);
+        }
+
+        .mode-btn.active {
+            background: white;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transform: scale(1.05);
+        }
+
+        main {
+            padding: 40px 30px;
+        }
+
+        .input-section {
+            background: var(--light);
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .input-section h2 {
+            margin-bottom: 20px;
+            color: var(--dark);
+        }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label {
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: var(--dark);
+            font-size: 0.9em;
+        }
+
+        .input-group input,
+        .input-group select {
+            padding: 12px;
+            border: 2px solid var(--gray);
+            border-radius: 8px;
+            font-size: 1em;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #27ae60;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--info);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        .results-section {
+            display: none;
+            margin-top: 40px;
+        }
+
+        .results-section.active {
+            display: block;
+        }
+
+        .risk-card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-left: 5px solid;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .risk-card.low { border-left-color: var(--primary); }
+        .risk-card.medium { border-left-color: var(--warning); }
+        .risk-card.high { border-left-color: var(--danger); }
+
+        .risk-card h2 {
+            margin-bottom: 10px;
+        }
+
+        .risk-card p {
+            margin: 5px 0;
+            font-size: 1.05em;
+        }
+
+        .metric {
+            display: inline-block;
+            margin: 10px 20px 10px 0;
+            padding: 10px 15px;
+            background: var(--light);
+            border-radius: 8px;
+        }
+
+        .metric-label {
+            font-size: 0.85em;
+            color: var(--gray);
+        }
+
+        .metric-value {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: var(--dark);
+        }
+
+        .forecast-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .forecast-table th {
+            background: var(--info);
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .forecast-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--light);
+            font-size: 0.9em;
+        }
+
+        .forecast-table tr:hover {
+            background: var(--light);
+        }
+
+        .risk-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .risk-indicator.low { background: var(--primary); }
+        .risk-indicator.medium { background: var(--warning); }
+        .risk-indicator.high { background: var(--danger); }
+
+        .recommendations {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .recommendation-card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            border-top: 4px solid var(--info);
+            transition: all 0.3s ease;
+        }
+
+        .recommendation-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .recommendation-card h3 {
+            color: var(--dark);
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        .score {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            margin-bottom: 10px;
+        }
+
+        .score.low {
+            background: var(--warning);
+        }
+
+        .score.medium {
+            background: var(--info);
+        }
+
+        .advisory-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+
+        .advisory-box h3 {
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .advisory-box ul {
+            margin-left: 20px;
+        }
+
+        .advisory-box li {
+            margin: 6px 0;
+            line-height: 1.5;
+        }
+
+        .hindi-summary {
+            background: var(--light);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            font-size: 1em;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            border-left: 4px solid var(--info);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: var(--info);
+            font-weight: bold;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            border: 3px solid var(--light);
+            border-top-color: var(--info);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: rgba(231, 76, 60, 0.1);
+            border-left: 4px solid var(--danger);
+            padding: 15px;
+            border-radius: 5px;
+            color: var(--danger);
+            margin: 15px 0;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0;
+            border-bottom: 2px solid var(--light);
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+
+        .tab {
+            padding: 12px 20px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 0.95em;
+            font-weight: bold;
+            color: var(--gray);
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+            white-space: nowrap;
+        }
+
+        .tab.active {
+            color: var(--info);
+            border-bottom-color: var(--info);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        footer {
+            background: var(--dark);
+            color: white;
+            text-align: center;
+            padding: 20px;
+            font-size: 0.85em;
+        }
+
+        .data-source {
+            font-size: 0.85em;
+            color: var(--gray);
+            margin-top: 10px;
+            padding: 10px;
+            background: var(--light);
+            border-radius: 5px;
+        }
+
+        @media (max-width: 768px) {
+            header h1 { font-size: 1.8em; }
+            main { padding: 20px 15px; }
+            .input-grid { grid-template-columns: 1fr; }
+            .button-group { flex-direction: column; }
+            .btn { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌾 Crop Intelligence System</h1>
+            <p>AI-Powered Risk Prediction & Crop Advisory</p>
+        </header>
+
+        <div class="mode-selector">
+            <button class="mode-btn active" onclick="switchMode('farmer')">👨‍🌾 Farmer Mode</button>
+            <button class="mode-btn" onclick="switchMode('expert')">🔬 Expert Mode</button>
+        </div>
+
+        <main>
+            <section class="input-section">
+                <h2>📍 Enter Your Farm Details</h2>
+                
+                <div class="input-grid">
+                    <div class="input-group">
+                        <label>Latitude</label>
+                        <input type="number" id="latitude" value="28.7041" step="0.0001">
+                    </div>
+                    <div class="input-group">
+                        <label>Longitude</label>
+                        <input type="number" id="longitude" value="77.1025" step="0.0001">
+                    </div>
+                    <div class="input-group">
+                        <label>Soil Nitrogen (0-100)</label>
+                        <input type="number" id="nitrogen" value="40" min="0" max="100">
+                    </div>
+                    <div class="input-group">
+                        <label>Soil Phosphorus (0-100)</label>
+                        <input type="number" id="phosphorus" value="35" min="0" max="100">
+                    </div>
+                    <div class="input-group">
+                        <label>Soil Potassium (0-100)</label>
+                        <input type="number" id="potassium" value="45" min="0" max="100">
+                    </div>
+                    <div class="input-group">
+                        <label>Soil pH (4-9)</label>
+                        <input type="number" id="ph" value="7" min="4" max="9" step="0.1">
+                    </div>
+                    <div class="input-group">
+                        <label>Crop Type</label>
+                        <select id="crop">
+                            <option value="rice">🍚 Rice</option>
+                            <option value="wheat">🌾 Wheat</option>
+                            <option value="maize">🌽 Maize</option>
+                            <option value="cotton">🌾 Cotton</option>
+                            <option value="sugarcane">🎋 Sugarcane</option>
+                            <option value="potato">🥔 Potato</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="getPrediction()">🔮 Predict Risk</button>
+                    <button class="btn btn-secondary" onclick="getForecast()">📈 7-Day Forecast</button>
+                    <button class="btn btn-secondary" onclick="getRecommendations()">🌱 Crop Suggestions</button>
+                    <button class="btn btn-secondary" onclick="getAdvisory()">💡 Get Advisory</button>
+                </div>
+            </section>
+
+            <section class="results-section" id="resultsSection">
+                <div id="farmerMode" style="display: none;">
+                    <div id="farmRiskResult"></div>
+                    <div id="farmForecastResult"></div>
+                    <div id="farmAdvisoryResult"></div>
+                </div>
+
+                <div id="expertMode" style="display: none;">
+                    <div class="tabs">
+                        <button class="tab active" onclick="setTab('prediction')">📊 Prediction</button>
+                        <button class="tab" onclick="setTab('forecast')">📈 Forecast</button>
+                        <button class="tab" onclick="setTab('recommendations')">🌱 Recommendations</button>
+                        <button class="tab" onclick="setTab('explainability')">🔍 Explanation</button>
+                        <button class="tab" onclick="setTab('advisory')">💡 Advisory</button>
+                    </div>
+
+                    <div id="prediction" class="tab-content active"></div>
+                    <div id="forecast" class="tab-content"></div>
+                    <div id="recommendations" class="tab-content"></div>
+                    <div id="explainability" class="tab-content"></div>
+                    <div id="advisory" class="tab-content"></div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>🌾 Crop Intelligence v2.0 | AI-Powered Farming | © 2026</p>
+            <p>Backend: FastAPI | Frontend: Vanilla JS | ML: XGBoost | Data: Real Weather APIs</p>
+        </footer>
+    </div>
+
+    <script>
+        const API = 'http://127.0.0.1:8000';
+        let mode = 'farmer';
+
+        function switchMode(m) {
+            mode = m;
+            document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('farmerMode').style.display = m === 'farmer' ? 'block' : 'none';
+            document.getElementById('expertMode').style.display = m === 'expert' ? 'block' : 'none';
+        }
+
+        function setTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById(tab).classList.add('active');
+        }
+
+        function getValues() {
+            return {
+                lat: parseFloat(document.getElementById('latitude').value),
+                lon: parseFloat(document.getElementById('longitude').value),
+                n: parseFloat(document.getElementById('nitrogen').value),
+                p: parseFloat(document.getElementById('phosphorus').value),
+                k: parseFloat(document.getElementById('potassium').value),
+                ph: parseFloat(document.getElementById('ph').value),
+                crop: document.getElementById('crop').value
+            };
+        }
+
+        function loading(el) {
+            el.innerHTML = '<div class="loading"><div class="spinner"></div> Loading...</div>';
+        }
+
+        function error(el, msg) {
+            el.innerHTML = `<div class="error">❌ ${msg}</div>`;
+        }
+
+        async function getPrediction() {
+            const v = getValues();
+            const el = mode === 'farmer' ? document.getElementById('farmRiskResult') : document.getElementById('prediction');
+            loading(el);
+            document.getElementById('resultsSection').classList.add('active');
+
+            try {
+                const res = await fetch(`${API}/predict?latitude=${v.lat}&longitude=${v.lon}&nitrogen=${v.n}&phosphorus=${v.p}&potassium=${v.k}&ph=${v.ph}&crop=${v.crop}`);
+                const data = await res.json();
+
+                if (mode === 'farmer') {
+                    el.innerHTML = renderFarmerPrediction(data, v.crop);
+                } else {
+                    el.innerHTML = renderExpertPrediction(data);
+                }
+            } catch (e) {
+                console.error(e);
+                error(el, 'Failed to get prediction: ' + e.message);
+            }
+        }
+
+        function renderFarmerPrediction(data, crop) {
+            const r = data.prediction;
+            const e = {'LOW': '🟢', 'MEDIUM': '🟡', 'HIGH': '🔴'}[r.risk_level];
+            const source = data.current_conditions.source || 'Real Weather Data';
+            
+            return `
+                <div class="risk-card ${r.risk_level.toLowerCase()}">
+                    <h2>${e} ${r.risk_level} RISK</h2>
+                    <p>Your <strong>${crop.toUpperCase()}</strong> crop is at <strong>${r.risk_level.toLowerCase()}</strong> risk level</p>
+                    <p style="color: var(--warning); margin-top: 10px;">Alert Status: <strong>${r.alert_level || 'NORMAL'}</strong></p>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px;">
+                    <div class="metric">
+                        <div class="metric-label">Confidence</div>
+                        <div class="metric-value">${(r.confidence * 100).toFixed(1)}%</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">Temperature</div>
+                        <div class="metric-value">${data.current_conditions.temperature.toFixed(1)}°C</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">Humidity</div>
+                        <div class="metric-value">${data.current_conditions.humidity.toFixed(1)}%</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">Rainfall</div>
+                        <div class="metric-value">${data.current_conditions.rainfall.toFixed(1)}mm</div>
+                    </div>
+                </div>
+                <div class="data-source">📡 Data Source: ${source}</div>
+                ${renderRiskFactors(r.risk_factors)}
+            `;
+        }
+
+        function renderExpertPrediction(data) {
+            const r = data.prediction;
+            const source = data.current_conditions.source || 'Real Weather Data';
+            
+            return `
+                <h2>📊 Risk Assessment</h2>
+                <div class="risk-card ${r.risk_level.toLowerCase()}">
+                    <h3>Risk Level: <strong style="color: ${{'LOW': 'green', 'MEDIUM': 'orange', 'HIGH': 'red'}[r.risk_level]}">${r.risk_level}</strong></h3>
+                    <p>Risk Score: ${(r.risk_score * 100).toFixed(1)}%</p>
+                    <p>Confidence: ${(r.confidence * 100).toFixed(1)}%</p>
+                    <p>Alert Level: <strong>${r.alert_level}</strong></p>
+                </div>
+
+                <h3 style="margin-top: 20px;">📈 Risk Probabilities</h3>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+                    <div style="text-align: center;">
+                        <strong>LOW</strong><br>${(r.probabilities.LOW * 100).toFixed(1)}%
+                    </div>
+                    <div style="text-align: center;">
+                        <strong>MEDIUM</strong><br>${(r.probabilities.MEDIUM * 100).toFixed(1)}%
+                    </div>
+                    <div style="text-align: center;">
+                        <strong>HIGH</strong><br>${(r.probabilities.HIGH * 100).toFixed(1)}%
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 20px;">🌡️ Current Weather</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px;">
+                    <div class="metric">
+                        <div class="metric-label">Temperature</div>
+                        <div class="metric-value">${data.current_conditions.temperature.toFixed(1)}°C</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">Humidity</div>
+                        <div class="metric-value">${data.current_conditions.humidity.toFixed(1)}%</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">Rainfall</div>
+                        <div class="metric-value">${data.current_conditions.rainfall.toFixed(1)}mm</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">Wind Speed</div>
+                        <div class="metric-value">${data.current_conditions.wind_speed.toFixed(1)} m/s</div>
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 20px;">📍 Location Info</h3>
+                <div style="padding: 15px; background: var(--light); border-radius: 8px;">
+                    <p><strong>Region:</strong> ${data.location.region}</p>
+                    <p><strong>Agro Zone:</strong> ${data.location.zone}</p>
+                    <p><strong>Soil Type:</strong> ${data.location_info.soil_type}</p>
+                </div>
+
+                <div class="data-source">📡 Data Source: ${source}</div>
+                ${renderRiskFactors(r.risk_factors)}
+            `;
+        }
+
+        function renderRiskFactors(factors) {
+            if (!factors || factors.length === 0) return '';
+            
+            return `
+                <h4 style="margin-top: 15px; color: var(--dark);">⚠️ Key Risk Factors:</h4>
+                <ul style="margin: 10px 0 0 20px;">
+                    ${factors.map(f => `<li>${f}</li>`).join('')}
+                </ul>
+            `;
+        }
+
+        async function getForecast() {
+            const v = getValues();
+            const el = mode === 'farmer' ? document.getElementById('farmForecastResult') : document.getElementById('forecast');
+            loading(el);
+            if (mode === 'expert') document.getElementById('resultsSection').classList.add('active');
+
+            try {
+                const res = await fetch(`${API}/forecast?latitude=${v.lat}&longitude=${v.lon}&nitrogen=${v.n}&phosphorus=${v.p}&potassium=${v.k}&ph=${v.ph}&days=7`);
+                const data = await res.json();
+                el.innerHTML = renderForecast(data);
+            } catch (e) {
+                console.error(e);
+                error(el, 'Failed to get forecast: ' + e.message);
+            }
+        }
+
+        function renderForecast(data) {
+            let html = '<h2>📅 7-Day Risk Forecast</h2>';
+            html += '<table class="forecast-table"><thead><tr><th>Date</th><th>Temp</th><th>Humidity</th><th>Rain</th><th>Risk</th><th>Confidence</th></tr></thead><tbody>';
+            
+            data.forecast.forEach(d => {
+                html += `<tr>
+                    <td>${d.date}</td>
+                    <td>${d.temperature.toFixed(1)}°C</td>
+                    <td>${d.humidity.toFixed(1)}%</td>
+                    <td>${d.rainfall.toFixed(1)}mm</td>
+                    <td><span class="risk-indicator ${d.risk_level.toLowerCase()}"></span>${d.risk_level}</td>
+                    <td>${(d.confidence * 100).toFixed(0)}%</td>
+                </tr>`;
+            });
+            
+            html += '</tbody></table>';
+            return html;
+        }
+
+        async function getRecommendations() {
+            const v = getValues();
+            const el = mode === 'farmer' ? document.getElementById('farmAdvisoryResult') : document.getElementById('recommendations');
+            loading(el);
+            if (mode === 'expert') document.getElementById('resultsSection').classList.add('active');
+
+            try {
+                const res = await fetch(`${API}/recommend-crop?latitude=${v.lat}&longitude=${v.lon}&nitrogen=${v.n}&phosphorus=${v.p}&potassium=${v.k}&ph=${v.ph}`);
+                const data = await res.json();
+                
+                let html = '<h2>🌱 Top Crop Recommendations</h2><div class="recommendations">';
+                data.recommendations.slice(0, 3).forEach((c, i) => {
+                    const scoreClass = c.suitability_score > 0.75 ? '' : (c.suitability_score > 0.5 ? 'low' : 'medium');
+                    html += `
+                        <div class="recommendation-card">
+                            <h3>#${i+1} ${c.crop.toUpperCase()}</h3>
+                            <div class="score ${scoreClass}">${(c.suitability_score * 100).toFixed(0)}% Suitable</div>
+                            <p><strong>${c.description}</strong></p>
+                            <p>Optimal Temp: ${c.optimal_temp}</p>
+                            <p>Water: ${c.water_requirement}</p>
+                            <p>Season: ${c.season}</p>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+                el.innerHTML = html;
+            } catch (e) {
+                console.error(e);
+                error(el, 'Failed to get recommendations: ' + e.message);
+            }
+        }
+
+        async function getAdvisory() {
+            const v = getValues();
+            const el = mode === 'farmer' ? document.getElementById('farmAdvisoryResult') : document.getElementById('advisory');
+            loading(el);
+            document.getElementById('resultsSection').classList.add('active');
+
+            try {
+                const res = await fetch(`${API}/advisory?latitude=${v.lat}&longitude=${v.lon}&nitrogen=${v.n}&phosphorus=${v.p}&potassium=${v.k}&ph=${v.ph}&crop=${v.crop}`);
+                const data = await res.json();
+                const a = data.advisory;
+                
+                let html = `<h2>💡 Advisory for ${a.crop.toUpperCase()}</h2>`;
+                
+                if (a.warnings && a.warnings.length > 0) {
+                    html += '<div style="background: rgba(231, 76, 60, 0.1); padding: 15px; border-radius: 8px; margin: 15px 0;">';
+                    html += '<strong style="color: var(--danger);">⚠️ Warnings:</strong><ul style="margin: 10px 0 0 20px;">';
+                    a.warnings.forEach(w => html += `<li>${w}</li>`);
+                    html += '</ul></div>';
+                }
+                
+                if (a.immediate_actions && a.immediate_actions.length > 0) {
+                    html += '<div class="advisory-box"><h3>🎯 Immediate Actions</h3><ul>';
+                    a.immediate_actions.forEach(act => html += `<li>✓ ${act}</li>`);
+                    html += '</ul></div>';
+                }
+                
+                if (a.hindi_summary) {
+                    html += `<div class="hindi-summary">${a.hindi_summary}</div>`;
+                }
+                
+                el.innerHTML = html;
+            } catch (e) {
+                console.error(e);
+                error(el, 'Failed to get advisory: ' + e.message);
+            }
+        }
+
+        console.log('🌾 Crop Intelligence System v2.0 loaded');
+    </script>
+</body>
+</html>
